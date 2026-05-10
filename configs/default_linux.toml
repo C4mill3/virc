@@ -1,0 +1,16 @@
+### virc default — Linux ###
+# Used as a template when a new Linux VM is detected.
+
+[credentials]
+user     = "user"
+password = ""
+
+[settings]
+connector_priority = ["ssh"]
+interface_priority = ["agent", "lease"]
+
+[connectors.ssh]
+# Per-VM overrides — only the keys you set are overridden, the rest
+# inherit from global.toml.
+# port    = 2222
+# command = "ssh -i ~/.ssh/id_ed25519 -p {port} {user}@{ip}"

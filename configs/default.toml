@@ -1,0 +1,21 @@
+### virc default VM template ###
+# Copied to <vmname>_vm.toml when a new VM is detected and no
+# OS-specific default_<os>.toml is available.
+
+[credentials]
+user     = ""
+password = ""
+
+[settings]
+# Override any [settings] key from global.toml here. Anything not set
+# falls back to the global value.
+connector_priority = ["virt-manager"]
+# interface_priority = ["agent", "lease"]
+# boot_timeout = 45
+# poll_interval = 2
+
+# Per-VM connector overrides. Defining [connectors.<name>] merges
+# per-key with global.toml — only the keys you set override, the rest
+# are inherited.
+# [connectors.ssh]
+# command = "ssh -i ~/.ssh/special_key -p {port} {user}@{ip}"

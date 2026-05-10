@@ -1,0 +1,84 @@
+### virc global settings ###
+# This file is installed on first run. Edit freely.
+
+[settings]
+# libvirt connection URI exported as LIBVIRT_DEFAULT_URI before any
+# virsh call. Use "qemu:///system" for system-wide VMs (default) or
+# "qemu:///session" for per-user VMs.
+libvirt_uri = "qemu:///system"
+
+# Automatically create a per-VM config when an unknown VM is selected.
+# The new file will be copied from default_<os>.toml if it exists,
+# otherwise from default.toml.
+auto_create_config = true
+
+# Editor used by the "Options" submenu to edit a VM's config.
+editor = "nvim"
+
+# Seconds to wait for a VM to become reachable after starting.
+boot_timeout = 45
+
+# Polling interval (seconds) when waiting for an IP / open port.
+poll_interval = 2
+
+# Default order in which connectors are tried when a VM has no
+# `connectors` array set in its own config.
+connector_priority = ["ssh", "xfreerdp"]
+
+# Default order in which network interfaces are tried to reach a VM.
+# Values can be interface names (eth0), bridge names (virbr0),
+# or "agent" to ask the qemu guest-agent.
+interface_priority = ["agent", "lease"]
+
+### Connectors ###
+# Each connector defines a command template plus retry behaviour.
+# Placeholders are replaced at runtime:
+#   {vm}       — libvirt domain name
+#   {ip}       — IP discovered from the running VM
+#   {user}     — `user` field from the VM's config
+#   {password} — `password` field from the VM's config (if set)
+#   {port}     — `port` field from the connector config
+# A connector whose command references neither {ip} nor {port} skips
+# the network-reachability wait (useful for virt-manager etc.).
+# Retry keys (each connector can override):
+#   retry_delay — seconds to wait before retrying after a failed run
+#   max_retry   — extra attempts after the first (0 = no retry)
+#   min_session — if the command ran at least this many seconds, treat
+#                 a non-zero exit as a successful session (e.g. user
+#                 closed an RDP window) and skip the retry loop.
+
+[connectors.ssh]
+port        = 22
+command     = "ssh -p {port} {user}@{ip}"
+retry_delay = 3
+max_retry   = 3
+min_session = 30
+
+[connectors.xfreerdp]
+port        = 3389
+command     = "xfreerdp /v:{ip}:{port} /u:{user} /p:{password} /dynamic-resolution /clipboard"
+retry_delay = 5
+max_retry   = 3
+min_session = 30
+
+[connectors.remmina]
+port        = 3389
+command     = "remmina -c rdp://{user}@{ip}:{port}"
+retry_delay = 5
+max_retry   = 3
+min_session = 30
+
+[connectors.vncviewer]
+port        = 5900
+command     = "vncviewer {ip}:{port}"
+retry_delay = 3
+max_retry   = 3
+min_session = 30
+
+# Opens virt-manager focused on the VM's console. No network needed —
+# uses the libvirt connection directly.
+[connectors.virt-manager]
+command     = "virt-manager --connect \"$LIBVIRT_DEFAULT_URI\" --show-domain-console {vm}"
+retry_delay = 0
+max_retry   = 0
+min_session = 0

@@ -1,0 +1,15 @@
+### virc default — Windows ###
+# Used as a template when a new Windows VM is detected.
+
+[credentials]
+user     = "user"
+password = ""
+
+[settings]
+connector_priority = ["xfreerdp"]
+interface_priority = ["agent", "lease"]
+
+# Per-VM connector overrides go under [connectors.<name>] — only the
+# keys you set override global.toml, everything else is inherited.
+# [connectors.xfreerdp]
+# command = "xfreerdp /v:{ip}:{port} /u:{user} /p:{password} /sound /drives"
