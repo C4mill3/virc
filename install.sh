@@ -28,13 +28,8 @@ mkdir -p "$BIN_DIR" "$CONFIG_DIR"
 chmod 0700 "$CONFIG_DIR"
 
 ### Install script ###
-# Drop the .sh suffix in the source tree so the on-disk name matches
-# the installed binary.
-if [[ -f "${SRC_DIR}/virc.sh" && ! -e "${SRC_DIR}/virc" ]]; then
-    mv "${SRC_DIR}/virc.sh" "${SRC_DIR}/virc"
-fi
 
-cp "${SRC_DIR}/virc" "${BIN_DIR}/virc"
+cp "${SRC_DIR}/virc.sh" "${BIN_DIR}/virc"
 # 0500 = read+execute for owner only; nobody else can run or modify it.
 chmod 0500 "${BIN_DIR}/virc"
 echo "Installed virc → ${BIN_DIR}/virc"
