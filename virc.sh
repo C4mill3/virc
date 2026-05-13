@@ -209,7 +209,12 @@ vm_get_ip() {
         case "$src" in
             agent)
                 ip=$(virsh domifaddr "$vm" --source agent 2>/dev/null \
-                     | awk '/ipv4/ {print $4; exit}' | cut -d/ -f1)
+                     | awk '/ipv4/ {
+                         split($4, a, "/"); ip = a[1]
+                         if (ip ~ /^127\./)      next
+                         if (ip ~ /^169\.254\./) next
+                         print ip; exit
+                       }')
                 ;;
             lease)
                 ip=$(vm_get_ip_from_leases "$vm")
@@ -278,10 +283,11 @@ vm_wait_reachable() {
 
     local deadline=$(( SECONDS + timeout ))
     local probe_due=0
-    local ip=""
+    local ip="" last_ip=""
     while (( SECONDS < deadline )); do
         if (( SECONDS >= probe_due )); then
             if ip=$(vm_get_ip "$vm") && [[ -n "$ip" ]]; then
+                last_ip="$ip"
                 if [[ -z "$port" ]] || tcp_probe "$ip" "$port"; then
                     printf "\r\033[K" >&2
                     echo "$ip"; return 0
@@ -289,8 +295,9 @@ vm_wait_reachable() {
             fi
             probe_due=$(( SECONDS + poll ))
         fi
-        printf "\r%s  Waiting for %s%s — %ds left%s\033[K" \
-            "$DIM" "$vm" "${port:+ on port $port}" "$(( deadline - SECONDS ))" "$RESET" >&2
+        printf "\r%s  Waiting for %s%s%s — %ds left%s\033[K" \
+            "$DIM" "$vm" "${last_ip:+ at $last_ip}" "${port:+ on port $port}" \
+            "$(( deadline - SECONDS ))" "$RESET" >&2
         sleep 1
     done
     printf "\r\033[K" >&2
