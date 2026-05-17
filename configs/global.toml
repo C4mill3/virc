@@ -78,7 +78,7 @@ min_session = 30
 # Opens virt-manager focused on the VM's console. No network needed —
 # uses the libvirt connection directly.
 [connectors.virt-manager]
-command     = "virt-manager --connect \"$LIBVIRT_DEFAULT_URI\" --show-domain-console {vm}"
+command     = "virt-manager --connect \"$LIBVIRT_DEFAULT_URI\" --show-domain-console {vm} & disown"
 retry_delay = 0
 max_retry   = 0
 min_session = 0
