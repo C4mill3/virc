@@ -51,6 +51,26 @@ for tpl in global.toml default.toml default_win.toml default_linux.toml; do
     fi
 done
 
+### Shell completions ###
+# bash: bash-completion auto-loads files named after the command from this dir.
+BASH_COMP_DIR="${XDG_DATA_HOME:-${HOME}/.local/share}/bash-completion/completions"
+if [[ -f "${SRC_DIR}/completions/virc.bash" ]]; then
+    mkdir -p "$BASH_COMP_DIR"
+    install -m 0644 "${SRC_DIR}/completions/virc.bash" "${BASH_COMP_DIR}/virc"
+    echo "Installed bash completion → ${BASH_COMP_DIR}/virc"
+fi
+
+# zsh: drop _virc into a site-functions dir. It must be on $fpath (before
+# compinit) for zsh to pick it up — we warn if ours isn't already there.
+ZSH_COMP_DIR="${XDG_DATA_HOME:-${HOME}/.local/share}/zsh/site-functions"
+if [[ -f "${SRC_DIR}/completions/_virc" ]]; then
+    mkdir -p "$ZSH_COMP_DIR"
+    install -m 0644 "${SRC_DIR}/completions/_virc" "${ZSH_COMP_DIR}/_virc"
+    echo "Installed zsh completion → ${ZSH_COMP_DIR}/_virc"
+    echo "  If completion doesn't kick in, add to ~/.zshrc before 'compinit':"
+    echo "    fpath=(${ZSH_COMP_DIR} \$fpath)"
+fi
+
 # Path warning
 case ":${PATH}:" in
     *":${BIN_DIR}:"*) ;;
