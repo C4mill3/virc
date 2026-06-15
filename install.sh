@@ -35,7 +35,7 @@ chmod 0500 "${BIN_DIR}/virc"
 echo "Installed virc → ${BIN_DIR}/virc"
 
 ### Config templates ###
-for tpl in global.toml default.toml default_win.toml default_linux.toml; do
+for tpl in global.toml default.toml default_win.toml default_linux.toml krb5-norealm.conf; do
     src="${SRC_DIR}/configs/${tpl}"
     dst="${CONFIG_DIR}/${tpl}"
     if [[ ! -f "$src" ]]; then
