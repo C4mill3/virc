@@ -54,6 +54,13 @@ retry_delay = 3
 max_retry   = 3
 min_session = 30
 
+[connectors.sftp]
+port        = 22
+command     = "sftp -P {port} {user}@{ip}"
+retry_delay = 3
+max_retry   = 3
+min_session = 30
+
 [connectors.xfreerdp]
 port        = 3389
 command     = "xfreerdp3 /v:{ip}:{port} /u:{user} /p:{password} /dynamic-resolution /clipboard"

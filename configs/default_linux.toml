@@ -6,7 +6,7 @@ user     = "user"
 password = ""
 
 [settings]
-connector_priority = ["ssh"]
+connector_priority = ["ssh", "sftp"]
 interface_priority = ["agent", "lease"]
 
 [connectors.ssh]
