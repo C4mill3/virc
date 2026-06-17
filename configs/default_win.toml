@@ -6,7 +6,7 @@ user     = "user"
 password = ""
 
 [settings]
-connector_priority = ["xfreerdp"]
+connector_priority = ["xfreerdp","virt-manager"]
 interface_priority = ["agent", "lease"]
 
 # Per-VM connector overrides go under [connectors.<name>] — only the

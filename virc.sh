@@ -331,7 +331,13 @@ vm_run_connector() {
         echo "${RED}No connector '${connector}' defined${RESET}" >&2
         return 1
     fi
-    binary="${cmd%% *}"
+    # Skip any leading `VAR=value` env assignments to find the real binary
+    # (e.g. `KRB5_CONFIG=... xfreerdp3 ...`).
+    binary="$cmd"
+    while [[ "$binary" == *" "* && "${binary%% *}" == [A-Za-z_]*=* ]]; do
+        binary="${binary#* }"
+    done
+    binary="${binary%% *}"
     if [[ -n "$binary" ]] && ! command -v "$binary" >/dev/null 2>&1; then
         echo "${RED}Connector binary '${binary}' not found in PATH${RESET}" >&2
         return 1

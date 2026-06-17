@@ -1,0 +1,55 @@
+#compdef virc
+# zsh completion for virc — Vir-Connect
+# Completes VM names, connector names and options.
+
+# libvirt URI from global.toml (falls back to qemu:///system), so the VM
+# list matches what virc itself would see.
+_virc_uri() {
+    local conf="${HOME}/.config/virc/global.toml" uri=""
+    if [[ -f $conf ]] && (( $+commands[yq] )); then
+        uri=$(yq -p toml -o yaml -r '.settings.libvirt_uri // ""' "$conf" 2>/dev/null)
+    fi
+    print -r -- "${uri:-qemu:///system}"
+}
+
+_virc_vms() {
+    (( $+commands[virsh] )) || return
+    LIBVIRT_DEFAULT_URI="$(_virc_uri)" virsh list --all --name 2>/dev/null | sed '/^$/d'
+}
+
+# Connector names from global.toml, plus any defined only in the given VM's
+# own config so per-VM connectors complete too.
+_virc_connectors() {
+    local vm="$1" conf="${HOME}/.config/virc/global.toml"
+    (( $+commands[yq] )) || return
+    [[ -f $conf ]] && yq -p toml -o yaml -r '.connectors | keys | .[]' "$conf" 2>/dev/null
+    if [[ -n $vm ]]; then
+        local vmconf="${HOME}/.config/virc/${vm}_vm.toml"
+        [[ -f $vmconf ]] && yq -p toml -o yaml -r '.connectors | keys | .[]?' "$vmconf" 2>/dev/null
+    fi
+}
+
+local curcontext="$curcontext" state line
+typeset -A opt_args
+
+_arguments -C \
+    '(-c --connector)'{-c,--connector}'[connect with the given connector]:connector:->connectors' \
+    '(- *)'{-h,--help}'[show this help]' \
+    '(- *)--uninstall[remove ~/.config/virc and the virc executable]' \
+    '1:vm:->vms' \
+    '2:connector:->connectors' \
+    && return 0
+
+case $state in
+    vms)
+        local -a vms
+        vms=(${(f)"$(_virc_vms)"})
+        _describe -t vms 'vm' vms
+        ;;
+    connectors)
+        local -a cons
+        cons=(${(f)"$(_virc_connectors ${line[1]})"})
+        cons=(${(u)cons})
+        _describe -t connectors 'connector' cons
+        ;;
+esac

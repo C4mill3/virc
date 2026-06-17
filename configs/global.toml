@@ -54,9 +54,24 @@ retry_delay = 3
 max_retry   = 3
 min_session = 30
 
+[connectors.sftp]
+port        = 22
+command     = "sftp -P {port} {user}@{ip}"
+retry_delay = 3
+max_retry   = 3
+min_session = 30
+
 [connectors.xfreerdp]
 port        = 3389
-command     = "xfreerdp /v:{ip}:{port} /u:{user} /p:{password} /dynamic-resolution /clipboard"
+command     = "xfreerdp3 /v:{ip}:{port} /u:{user} /p:{password} /dynamic-resolution /clipboard"
+retry_delay = 5
+max_retry   = 3
+min_session = 30
+
+# RDP No Kerberos
+[connectors.xfreerdp-nk]
+port        = 3389
+command     = "KRB5_CONFIG=$HOME/.config/virc/krb5-norealm.conf xfreerdp3 /v:{ip}:{port} /u:{user} /p:{password} /sec:nla /dynamic-resolution /clipboard"
 retry_delay = 5
 max_retry   = 3
 min_session = 30
